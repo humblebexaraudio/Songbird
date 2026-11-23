@@ -20,7 +20,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: DSP tests
         run: |
           cmake -B build-tests -DSONGBIRD_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
@@ -30,22 +30,22 @@ jobs:
   guide:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install reportlab pillow
       - run: python3 docs/make_user_guide.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Songbird-User-Guide
           path: docs/Songbird User Guide.pdf
 
   macos:
     needs: tests
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       HAS_CERT: ${{ secrets.MACOS_CERT_P12 != '' }}
       HAS_NOTARY: ${{ secrets.NOTARY_APPLE_ID != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip3 install --break-system-packages reportlab pillow || pip3 install reportlab pillow
       - run: python3 docs/make_user_guide.py
       - name: Build (universal)
@@ -84,7 +84,7 @@ jobs:
           INST_CERT: ${{ secrets.INST_CERT }}
           NOTARY_PROFILE: ${{ env.HAS_NOTARY == 'true' && 'songbird-notary' || '' }}
         run: ./installer/macos/make_installer.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Songbird-macOS
           path: dist/*.pkg
@@ -93,12 +93,12 @@ jobs:
     needs: tests
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install reportlab pillow
       - run: python docs/make_user_guide.py
       - name: Build
         run: |
-          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake -B build -A x64
           cmake --build build --config Release
       - name: Make installer
         shell: pwsh
@@ -108,16 +108,16 @@ jobs:
             else { choco install innosetup -y --no-progress; $env:Path += ";C:\Program Files (x86)\Inno Setup 6" }
           }
           iscc installer\windows\Songbird.iss
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Songbird-Windows
           path: dist/*.exe
 
   ios:
     needs: tests
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build AUv3 + app (unsigned)
         run: |
           cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS

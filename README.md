@@ -106,7 +106,7 @@ The build copies the plug-in here automatically:
 
 The binary is universal (Apple Silicon and Intel) and runs on **macOS 12.7 Monterey or later** (the binary targets 12.0; the installer requires 12.7).
 
-**Windows:** the same CMake project builds a VST3 and a standalone app with Visual Studio 2022 (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DSONGBIRD_FORMATS="VST3;Standalone"`.
+**Windows:** the same CMake project builds a VST3 and a standalone app with Visual Studio 2022 or newer (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DSONGBIRD_FORMATS="VST3;Standalone"`.
 
 ### Validate and load in Logic
 ```bash
