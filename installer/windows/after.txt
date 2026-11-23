@@ -1,0 +1,10 @@
+Songbird is installed.
+
+1. Open your DAW and rescan plug-ins if it doesn't appear on its own.
+2. Put Songbird first on the lead vocal track.
+3. Set KEY and SCALE, or press LEARN, play 10-30 s of the vocal, then press STOP.
+
+Songbird adds about 34 ms of latency, which your DAW compensates for on playback.
+Bypass it while recording.
+
+The user guide is in the Start menu under Humble Bexar Audio > Songbird.

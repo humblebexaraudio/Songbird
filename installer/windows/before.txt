@@ -1,0 +1,9 @@
+Songbird 1.0.0 - vocal polish by Humble Bexar Audio
+
+Pitch correction, vibrato, tone and space for a lead vocal.
+
+This installs:
+  - the VST3 plug-in in C:\Program Files\Common Files\VST3
+  - the standalone app and the user guide in C:\Program Files\Humble Bexar Audio\Songbird
+
+Requires 64-bit Windows 10 or 11. Close your DAW before you continue.

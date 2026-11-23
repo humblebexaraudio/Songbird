@@ -1,0 +1,125 @@
+name: Build installers
+
+# Runs the DSP tests, publishes the user guide, then builds:
+#   Songbird-1.0.0-macOS.pkg          (AU + VST3, universal, macOS 12.7+, checked with auval)
+#   Songbird-1.0.0-Windows-Setup.exe  (VST3 + standalone, Inno Setup)
+#   the iOS AUv3 + app, unsigned, to check that it compiles
+#
+# Optional macOS signing secrets (repository Settings > Secrets and variables > Actions):
+#   MACOS_CERT_P12        base64 of a .p12 holding both Developer ID certificates
+#   MACOS_CERT_PASSWORD   its password
+#   APP_CERT              e.g. "Developer ID Application: Your Name (TEAMID)"
+#   INST_CERT             e.g. "Developer ID Installer: Your Name (TEAMID)"
+#   NOTARY_APPLE_ID, NOTARY_PASSWORD (app-specific password), NOTARY_TEAM_ID
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: DSP tests
+        run: |
+          cmake -B build-tests -DSONGBIRD_TESTS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-tests
+          ./build-tests/songbird_tests
+
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install reportlab pillow
+      - run: python3 docs/make_user_guide.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Songbird-User-Guide
+          path: docs/Songbird User Guide.pdf
+
+  macos:
+    needs: tests
+    runs-on: macos-14
+    env:
+      HAS_CERT: ${{ secrets.MACOS_CERT_P12 != '' }}
+      HAS_NOTARY: ${{ secrets.NOTARY_APPLE_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip3 install --break-system-packages reportlab pillow || pip3 install reportlab pillow
+      - run: python3 docs/make_user_guide.py
+      - name: Build (universal)
+        run: |
+          cmake -B build -G Xcode
+          cmake --build build --config Release -- -quiet
+      - name: Validate AU
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/Songbird_artefacts/Release/AU/Songbird.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Sgbd Hmbx
+      - name: Import signing certificates
+        if: env.HAS_CERT == 'true'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          echo "$MACOS_CERT_P12" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci build.keychain
+          rm cert.p12
+      - name: Notary profile
+        if: env.HAS_NOTARY == 'true'
+        env:
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+        run: xcrun notarytool store-credentials songbird-notary --apple-id "$NOTARY_APPLE_ID" --password "$NOTARY_PASSWORD" --team-id "$NOTARY_TEAM_ID"
+      - name: Make installer
+        env:
+          APP_CERT: ${{ secrets.APP_CERT }}
+          INST_CERT: ${{ secrets.INST_CERT }}
+          NOTARY_PROFILE: ${{ env.HAS_NOTARY == 'true' && 'songbird-notary' || '' }}
+        run: ./installer/macos/make_installer.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Songbird-macOS
+          path: dist/*.pkg
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install reportlab pillow
+      - run: python docs/make_user_guide.py
+      - name: Build
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release
+      - name: Make installer
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") { $env:Path += ";C:\Program Files (x86)\Inno Setup 6" }
+            else { choco install innosetup -y --no-progress; $env:Path += ";C:\Program Files (x86)\Inno Setup 6" }
+          }
+          iscc installer\windows\Songbird.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Songbird-Windows
+          path: dist/*.exe
+
+  ios:
+    needs: tests
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build AUv3 + app (unsigned)
+        run: |
+          cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS
+          xcodebuild -project build-ios/Songbird.xcodeproj -scheme Songbird_Standalone -configuration Release \
+            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet build
