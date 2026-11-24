@@ -14,8 +14,11 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, "images")
+
+# Humble Bexar bear head icon, centred at the top of the cover page (Humble-Bexar-Logo-Options.md)
+BEAR_ICON = os.path.join(os.path.dirname(HERE), "Resources", "logo", "humble-bexar-bear-head-icon.png")
 OUT = os.path.join(HERE, "Songbird User Guide.pdf")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 AMBER = colors.HexColor("#C9861E")
 INK = colors.HexColor("#1E2024")
@@ -83,7 +86,7 @@ def build():
     s = []
 
     # ---- Cover
-    s += [Spacer(1, 0.5 * inch),
+    s += [Image(BEAR_ICON, width=1.05 * inch, height=1.05 * inch), Spacer(1, 0.1 * inch),
           p("<font size=30><b>SONGBIRD</b></font>", ParagraphStyle("t", parent=H1, fontSize=30, leading=36)),
           p("<font color='#C9861E'><b>Vocal polish</b></font> \u00b7 pitch correction, vibrato, tone and space", BODY),
           p("User Guide \u00b7 version %s \u00b7 Humble Bexar Audio" % VERSION, SMALL),

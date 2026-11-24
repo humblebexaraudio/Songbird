@@ -13,7 +13,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum iOS version")
 endif()
 
-project(Songbird VERSION 1.0.0 LANGUAGES C CXX)
+project(Songbird VERSION 1.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -75,6 +75,13 @@ target_compile_definitions(Songbird PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
+
+# Humble Bexar bear head logo for the faceplate label (Source/BexarLogo.h)
+juce_add_binary_data(SongbirdBexarLogoData HEADER_NAME BexarLogoData.h NAMESPACE BexarLogoData SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/Resources/logo/humble-bexar-bear-head.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/Resources/logo/humble-bexar-bear-head-cream.png)
+set_target_properties(SongbirdBexarLogoData PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(Songbird PRIVATE SongbirdBexarLogoData)
 
 target_link_libraries(Songbird
     PRIVATE

@@ -1,7 +1,7 @@
 # Renders the faceplate in every finish to PNG files (docs/images), using the real editor code.
 # cmake -B build-snap -S tools/snapshot -DJUCE_DIR=/path/to/JUCE && cmake --build build-snap
 cmake_minimum_required(VERSION 3.22)
-project(SongbirdSnapshot VERSION 1.0.0 LANGUAGES C CXX)
+project(SongbirdSnapshot VERSION 1.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 if(JUCE_DIR)
     add_subdirectory(${JUCE_DIR} juce)
@@ -11,6 +11,10 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 juce_add_console_app(songbird_snapshot PRODUCT_NAME "songbird_snapshot")
+juce_add_binary_data(SongbirdBexarLogoData HEADER_NAME BexarLogoData.h NAMESPACE BexarLogoData SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Resources/logo/humble-bexar-bear-head.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Resources/logo/humble-bexar-bear-head-cream.png)
+target_link_libraries(songbird_snapshot PRIVATE SongbirdBexarLogoData)
 target_sources(songbird_snapshot PRIVATE
     snapshot.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Source/PluginProcessor.cpp

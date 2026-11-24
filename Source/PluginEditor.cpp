@@ -1,6 +1,7 @@
 // Songbird faceplate: brushed metal or polished enamel drawn in code, eight finishes, machined knobs,
 // LED push buttons, Phillips screws, pitch screen, tuner readout and meters.
 #include "PluginEditor.h"
+#include "BexarLogo.h"
 
 using namespace juce;
 
@@ -863,7 +864,14 @@ public:
         ui::engraved (g, pal, "SONGBIRD", { 102.0f, 20.0f, 320.0f, 40.0f }, ui::font (36.0f, true, 0.16f), Justification::centredLeft);
         ui::engraved (g, pal, String (CharPointer_UTF8 ("VOCAL POLISH  \xc2\xb7  PITCH  \xc2\xb7  TONE  \xc2\xb7  SPACE")), { 104.0f, 58.0f, 360.0f, 14.0f },
                       ui::font (10.0f, true, 0.28f), Justification::centredLeft);
-        ui::engraved (g, pal, "HUMBLE BEXAR AUDIO", { 590.0f, 30.0f, 400.0f, 22.0f }, ui::font (16.0f, true, 0.26f), Justification::centredRight);
+        {
+            // [bear] HUMBLE BEXAR AUDIO: cream-outline bear on Gunmetal Blue and Polished Enamel Black
+            const auto brandFont = ui::font (16.0f, true, 0.26f);
+            const bool darkFinish = shownFinish == Finish::GunmetalBlue || shownFinish == Finish::EnamelBlack;
+            const auto textArea = bexar::drawBearBeforeLabel (g, "HUMBLE BEXAR AUDIO", brandFont, { 590.0f, 30.0f, 400.0f, 22.0f },
+                                                              Justification::centredRight, darkFinish);
+            ui::engraved (g, pal, "HUMBLE BEXAR AUDIO", textArea, brandFont, Justification::centredRight);
+        }
         ui::engravedLine (g, pal, 780.0f, 990.0f, 58.0f);
 
         // section titles

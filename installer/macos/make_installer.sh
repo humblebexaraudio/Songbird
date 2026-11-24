@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-VERSION="1.0.0"
+VERSION="1.1.0"
 NAME="Songbird"
 ID="com.humblebexaraudio.songbird"
 ART="${BUILD_DIR:-build}/${NAME}_artefacts/Release"

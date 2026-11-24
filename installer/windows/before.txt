@@ -1,4 +1,4 @@
-Songbird 1.0.0 - vocal polish by Humble Bexar Audio
+Songbird 1.1.0 - vocal polish by Humble Bexar Audio
 
 Pitch correction, vibrato, tone and space for a lead vocal.
 

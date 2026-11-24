@@ -1,6 +1,6 @@
 ; Songbird Windows installer (Inno Setup 6): iscc installer\windows\Songbird.iss
 #define AppName "Songbird"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define Company "Humble Bexar Audio"
 #define BuildDir "..\..\build\Songbird_artefacts\Release"
 
