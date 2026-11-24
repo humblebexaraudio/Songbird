@@ -1,9 +1,10 @@
 name: Build installers
 
 # Runs the DSP tests, publishes the user guide, then builds:
-#   Songbird-1.0.0-macOS.pkg          (AU + VST3, universal, macOS 12.7+, checked with auval)
+#   Songbird-1.0.0-macOS.pkg          (AU + VST3, universal, checked with auval)
 #   Songbird-1.0.0-Windows-Setup.exe  (VST3 + standalone, Inno Setup)
 #   the iOS AUv3 + app, unsigned, to check that it compiles
+# and on pushes to main publishes the two installers and the guide as the v1.0.0 release.
 #
 # Optional macOS signing secrets (repository Settings > Secrets and variables > Actions):
 #   MACOS_CERT_P12        base64 of a .p12 holding both Developer ID certificates
@@ -123,3 +124,34 @@ jobs:
           cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS
           xcodebuild -project build-ios/Songbird.xcodeproj -scheme Songbird_Standalone -configuration Release \
             -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet build
+
+  release:
+    # Publishes the installers and the guide as the "Songbird 1.0.0" release (pushes to main only).
+    needs: [macos, windows, guide]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ls -la assets
+          TAG=v1.0.0
+          NOTES="Songbird 1.0.0 by Humble Bexar Audio. Built from ${GITHUB_SHA::7}.
+
+          - Songbird-1.0.0-macOS.pkg: AU + VST3 for Mac (Apple Silicon and Intel), plus the user guide. Unsigned: the first time, Control-click it and choose Open.
+          - Songbird-1.0.0-Windows-Setup.exe: VST3 + standalone app for 64-bit Windows, plus the user guide. Unsigned: if SmartScreen warns, click More info, then Run anyway.
+          - Songbird User Guide.pdf"
+          if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release edit "$TAG" -R "$REPO" --notes "$NOTES"
+            gh release upload "$TAG" -R "$REPO" assets/* --clobber
+          else
+            gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "Songbird 1.0.0" --notes "$NOTES" assets/*
+          fi

@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.22)
 option(SONGBIRD_TESTS_ONLY "Only build the DSP tests (no JUCE download)" OFF)
 
 if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Oldest macOS supported (lowest the current Xcode allows)")
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Universal binary")
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")

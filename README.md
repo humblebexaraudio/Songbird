@@ -1,5 +1,7 @@
 # Songbird — vocal polish by Humble Bexar Audio (AU / VST3 / AUv3 for macOS, Windows and iOS)
 
+**Download:** the latest macOS and Windows installers are on the [Releases page](https://github.com/humblebexaraudio/Songbird/releases/latest).
+
 An original plug-in that makes a lead vocal sound like a confident, trained singer. It pulls every note onto pitch while keeping the singer's own voice, can add a steady vibrato to held notes, evens out loud and soft words, shapes the tone, and puts the voice in a polished, doubled, reverberant space. Set the key (or press **Learn**) and most of the work is done.
 
 ![Songbird, Silver finish](docs/images/silver.png)
@@ -104,7 +106,7 @@ The build copies the plug-in here automatically:
 - `~/Library/Audio/Plug-Ins/VST3/Songbird.vst3` (Ableton, Cubase, Reaper, Studio One, FL Studio, Bitwig…)
 - The standalone app is in `build/Songbird_artefacts/Release/Standalone/`
 
-The binary is universal (Apple Silicon and Intel) and runs on **macOS 12.7 Monterey or later** (the binary targets 12.0; the installer requires 12.7).
+The binary is universal (Apple Silicon and Intel). It targets macOS 10.13 (the oldest the current Xcode can build for; Apple Silicon Macs start at macOS 11), and the installer doesn't check the macOS version.
 
 **Windows:** the same CMake project builds a VST3 and a standalone app with Visual Studio 2022 or newer (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DSONGBIRD_FORMATS="VST3;Standalone"`.
 
@@ -161,7 +163,7 @@ cmake --build build-tests
 ```
 
 ## Making an installer to share
-After a Release build, run `./installer/macos/make_installer.sh`. It creates `dist/Songbird-1.0.0-macOS.pkg`, which installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`. **Customize** in the installer lets people pick which of the three to install. It requires macOS 12.7 or later.
+After a Release build, run `./installer/macos/make_installer.sh`. It creates `dist/Songbird-1.0.0-macOS.pkg`, which installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`. **Customize** in the installer lets people pick which of the three to install.
 
 - **Unsigned** (free): works, but macOS blocks it the first time. The other person has to Control-click it and choose Open, or go to **System Settings → Privacy & Security** (**System Preferences → Security & Privacy** on macOS 12) and click **Open Anyway**.
 - **Signed and notarized** (needs a paid Apple Developer account): opens with no warnings. Create "Developer ID Application" and "Developer ID Installer" certificates, run `xcrun notarytool store-credentials songbird-notary` once, then set `APP_CERT`, `INST_CERT` and `NOTARY_PROFILE` (see the top of the script) before running it.
@@ -170,13 +172,13 @@ After a Release build, run `./installer/macos/make_installer.sh`. It creates `di
 
 ## Building installers on GitHub (no Mac or PC needed)
 Push this folder to a GitHub repository. The workflow in `.github/workflows/build.yml` runs on every push. It runs the DSP tests, publishes the user guide, then builds:
-- **Songbird-1.0.0-macOS.pkg** for macOS (AU + VST3, universal, macOS 12.7+, checked with auval), on GitHub's Mac machines
+- **Songbird-1.0.0-macOS.pkg** for macOS (AU + VST3, universal, checked with auval), on GitHub's Mac machines
 - **Songbird-1.0.0-Windows-Setup.exe** for Windows (VST3 + standalone, made with Inno Setup from `installer/windows/Songbird.iss`)
 - the iOS AUv3 and app, unsigned, to check that it compiles
 
 Both installers include the user guide.
 
-When the run finishes, download them from the run's **Artifacts** section on the **Actions** tab. To run it by hand, open **Actions → Build installers → Run workflow**.
+When the run finishes, a push to `main` also publishes both installers and the user guide as the **Songbird 1.0.0** release on the repository's **Releases** page (re-running replaces the files). You can also download them from the run's **Artifacts** section on the **Actions** tab. To run it by hand, open **Actions → Build installers → Run workflow**.
 
 The Mac installer is unsigned unless you add your Apple Developer ID certificates and notarization login as repository secrets. The top of the workflow lists the secret names. The Windows installer is unsigned, so Windows SmartScreen will warn the first time: click **More info → Run anyway**.
 

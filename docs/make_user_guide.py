@@ -92,7 +92,7 @@ def build():
             "trained-sounding vibrato to held notes, evens out loud and soft words, shapes the tone and puts the "
             "voice in a polished space. Put it on a vocal, set the key (or press <b>LEARN</b>), and most of the "
             "work is done."),
-          p("AU, VST3 and standalone for macOS 12.7 or later (Apple Silicon and Intel) \u00b7 VST3 and standalone for "
+          p("AU, VST3 and standalone for macOS (Apple Silicon and Intel) \u00b7 VST3 and standalone for "
             "Windows 10/11 (64-bit) \u00b7 AUv3 and app for iPhone and iPad (iOS / iPadOS 12 or later).", SMALL),
           PageBreak()]
 
@@ -137,7 +137,7 @@ def build():
                     "It installs for all users: the AU in <font face='Courier'>/Library/Audio/Plug-Ins/Components</font>, "
                     "the VST3 in <font face='Courier'>/Library/Audio/Plug-Ins/VST3</font>, and this guide in "
                     "<font face='Courier'>/Applications/Humble Bexar Audio</font>.",
-                    "Requires macOS 12.7 (Monterey) or later on Apple Silicon or Intel."]),
+                    "Runs on Apple Silicon and Intel Macs (built for macOS 10.13 and later; Apple Silicon Macs start at macOS 11)."]),
           p("Windows", H2),
           *bullets(["Run <b>Songbird-%s-Windows-Setup.exe</b>. If SmartScreen warns, click <b>More info \u203a Run anyway</b>." % VERSION,
                     "It installs the VST3 in <font face='Courier'>C:\\Program Files\\Common Files\\VST3</font>, the "
@@ -335,8 +335,8 @@ def build():
           table([["Problem", "What to try"],
                  ["Songbird doesn't appear in my DAW",
                   "Rescan plug-ins (Logic: Settings \u203a Plug-in Manager \u203a Reset &amp; Rescan Selection; Ableton: "
-                  "Settings \u203a Plug-Ins \u203a Rescan; Reaper: F5 in the FX browser). Check you're on macOS 12.7 or "
-                  "later or 64-bit Windows. Pro Tools needs AAX, which isn't included in 1.0."],
+                  "Settings \u203a Plug-Ins \u203a Rescan; Reaper: F5 in the FX browser). On Windows, check it's 64-bit."
+                  " Pro Tools needs AAX, which isn't included in 1.0."],
                  ["macOS blocks the installer", "Control-click it and choose Open, or allow it in System Settings \u203a "
                                                 "Privacy &amp; Security \u203a Open Anyway."],
                  ["Notes jump to the wrong note", "The key or scale is wrong, or a pentatonic scale is too strict. Run "
@@ -378,7 +378,7 @@ def build():
     # ---- 12 Specs
     s += [KeepTogether([p("12. Specifications", H1),
           table([["Formats", "AU, VST3, standalone (macOS); VST3, standalone (Windows); AUv3, app (iOS / iPadOS)"],
-                 ["Systems", "macOS 12.7 or later, universal (Apple Silicon and Intel); Windows 10/11 64-bit; iOS / iPadOS 12 or later"],
+                 ["Systems", "macOS 10.13 or later, universal (Apple Silicon and Intel); Windows 10/11 64-bit; iOS / iPadOS 12 or later"],
                  ["Channels", "Mono in \u2192 stereo out, stereo in \u2192 stereo out, mono \u2192 mono"],
                  ["Sample rates", "22.05 kHz to 192 kHz"],
                  ["Latency", "About 34 ms (reported to the host)"],
